@@ -1,4 +1,5 @@
 import { pickRandomWallpaper, type RandomOrientation } from '../lib/random-wallpaper';
+import { trackHit } from './shared';
 
 interface WindowWithChrome extends Window {
   whToast?: (msg: string) => void;
@@ -118,6 +119,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   syncAllSavedUi();
+  if (!wasSaved) trackHit(slug, 'save');
   window.dispatchEvent(new Event('wh-saved-updated'));
   win.whToast?.(wasSaved ? 'Removed from saved' : 'Saved to bookmarks');
 });
@@ -143,6 +145,10 @@ const closeQp = (restoreFocus = true) => {
   qpLastFocused = null;
 };
 qpClose?.addEventListener('click', () => closeQp(true));
+qpDl?.addEventListener('click', () => {
+  const slug = qpDl.dataset.slug || '';
+  if (slug) trackHit(slug, 'download', qpDl.dataset.variant || 'original');
+});
 qpModal?.addEventListener('click', (e) => {
   if (e.target === qpModal) closeQp(true);
 });
@@ -167,7 +173,11 @@ document.addEventListener('click', (e) => {
   if (qpTitle) qpTitle.textContent = btn.getAttribute('data-qp-title') || 'Preview';
   if (qpDim) qpDim.textContent = btn.getAttribute('data-qp-dim') || '';
   if (qpOpen) qpOpen.setAttribute('href', btn.getAttribute('data-qp-url') || '/');
-  if (qpDl) qpDl.setAttribute('href', btn.getAttribute('data-qp-dl') || '/');
+  if (qpDl) {
+    qpDl.setAttribute('href', btn.getAttribute('data-qp-dl') || '/');
+    qpDl.dataset.slug = slug;
+    qpDl.dataset.variant = (btn.getAttribute('data-qp-dim') || '').replace(/×/g, 'x');
+  }
   if (qpSave) {
     qpSave.setAttribute('data-quick-save', slug);
     qpSave.hidden = !slug;

@@ -1,4 +1,4 @@
-export {};
+import { trackHit } from './shared';
 
 interface WindowWithToast extends Window {
   whToast?: (msg: string) => void;
@@ -90,6 +90,10 @@ imgTrigger?.addEventListener('click', openLightbox);
 closeBtn?.addEventListener('click', () => closeLightbox(true));
 lightbox?.addEventListener('click', (e) => {
   if (e.target === lightbox) closeLightbox(true);
+});
+lightbox?.querySelector<HTMLAnchorElement>('.lightbox-bar a[download]')?.addEventListener('click', (e) => {
+  const link = e.currentTarget as HTMLAnchorElement | null;
+  if (currentSlug) trackHit(currentSlug, 'download', link?.getAttribute('data-dl-variant') || 'original');
 });
 window.addEventListener('wh-close-lightbox', () => closeLightbox(false));
 
@@ -273,10 +277,21 @@ if (sizeSelect && dlPrimary) {
       }
     }
   };
+  const currentFileVariant = (): string => {
+    const opt = sizeSelect.selectedOptions[0];
+    const w = opt?.getAttribute('data-dl-width');
+    const h = opt?.getAttribute('data-dl-height');
+    return w && h ? `${w}x${h}` : 'original';
+  };
+
   sizeSelect.addEventListener('change', syncPrimary);
   syncPrimary();
   stickyDlLink?.addEventListener('click', (e) => {
-    if (dlPrimary.dataset.mode !== 'crop') return;
+    if (dlPrimary.dataset.mode !== 'crop') {
+      const slug = dlPrimary.getAttribute('data-slug') || currentSlug || '';
+      if (slug) trackHit(slug, 'download', currentFileVariant());
+      return;
+    }
     e.preventDefault();
     dlPrimary.click();
   });
@@ -297,7 +312,11 @@ if (sizeSelect && dlPrimary) {
 
   let cropping = false;
   dlPrimary.addEventListener('click', (e) => {
-    if (dlPrimary.dataset.mode !== 'crop') return;
+    if (dlPrimary.dataset.mode !== 'crop') {
+      const slug = dlPrimary.getAttribute('data-slug') || currentSlug || '';
+      if (slug) trackHit(slug, 'download', currentFileVariant());
+      return;
+    }
     e.preventDefault();
     if (cropping) return;
     const src = dlPrimary.getAttribute('data-src');
@@ -347,6 +366,7 @@ if (sizeSelect && dlPrimary) {
               a.click();
               a.remove();
               setTimeout(() => URL.revokeObjectURL(url), 4000);
+              trackHit(slug, 'download', `crop:${targetW}x${targetH}`);
               win.whToast?.(`Downloaded ${targetW}×${targetH} crop`);
             } else {
               win.whToast?.('Could not prepare crop');
@@ -500,6 +520,7 @@ if (saveBtn) {
       return;
     }
     syncSaveUi();
+    if (!wasSaved) trackHit(slug, 'save');
     window.dispatchEvent(new Event('wh-saved-updated'));
     win.whToast?.(wasSaved ? 'Removed from saved' : 'Saved to bookmarks');
   });
@@ -626,6 +647,7 @@ dimDlBtn?.addEventListener('click', async () => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
+    trackHit(slug, 'download', 'styled');
     win.whToast?.('Downloaded styled wallpaper');
   } catch {
     win.whToast?.('Could not export styled version');

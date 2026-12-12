@@ -1,4 +1,4 @@
-import { RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, type DiscoverDownload, type DiscoverFeedItem } from './shared';
+import { RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, trackHit, type DiscoverDownload, type DiscoverFeedItem } from './shared';
 import {
   applyTasteSignal,
   buildFeedOrder,
@@ -240,7 +240,7 @@ if (shell && feed) {
         </span>
         <span>Save</span>
       </button>
-      <a class="feed-act" href="${escHtml(dl.file)}" download data-feed-dl aria-label="Download ${escHtml(dl.label)} (${dl.width}×${dl.height})">
+      <a class="feed-act" href="${escHtml(dl.file)}" download data-feed-dl data-dl-variant="${dl.width}x${dl.height}" aria-label="Download ${escHtml(dl.label)} (${dl.width}×${dl.height})">
         <span class="feed-act-circle">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
         </span>
@@ -774,6 +774,7 @@ if (shell && feed) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
       recordSignal(item.id, 'download', false);
+      trackHit(item.id, 'download', `crop:${targetW}x${targetH}`);
       window.whToast?.(`Downloading ${targetW}×${targetH}`);
     } catch {
       window.whToast?.('Could not crop size; downloading original');
@@ -796,7 +797,7 @@ if (shell && feed) {
     const ultraOpts: string[] = [];
 
     for (const d of w.downloads) {
-      const card = `<a class="feed-size-opt" href="${escHtml(d.file)}" download data-sheet-native-dl="${escHtml(w.id)}"><strong>${escHtml(d.label)}</strong><span>${d.width}×${d.height}</span></a>`;
+      const card = `<a class="feed-size-opt" href="${escHtml(d.file)}" download data-sheet-native-dl="${escHtml(w.id)}" data-dl-variant="${d.width}x${d.height}"><strong>${escHtml(d.label)}</strong><span>${d.width}×${d.height}</span></a>`;
       if (d.height > d.width) phoneOpts.push(card);
       else if (d.width / d.height >= 2.05) ultraOpts.push(card);
       else desktopOpts.push(card);
@@ -864,7 +865,7 @@ if (shell && feed) {
 
       <div>
         <span class="feed-sec-label">Download sizes</span>
-        <a class="feed-best-dl" href="${escHtml(best.file)}" download data-sheet-native-dl="${escHtml(w.id)}">
+        <a class="feed-best-dl" href="${escHtml(best.file)}" download data-sheet-native-dl="${escHtml(w.id)}" data-dl-variant="${best.width}x${best.height}">
           <div>
             <strong>Best for your screen · ${escHtml(best.label)}</strong>
             <span>${best.width}×${best.height} · Instant download</span>
@@ -991,6 +992,7 @@ if (shell && feed) {
     if (nativeDl) {
       const slug = nativeDl.getAttribute('data-sheet-native-dl') || sheetSlug;
       recordSignal(slug, 'download', false);
+      trackHit(slug, 'download', nativeDl.getAttribute('data-dl-variant') || 'original');
       return;
     }
 
@@ -1077,7 +1079,10 @@ if (shell && feed) {
     const dlBtn = target.closest<HTMLElement>('[data-feed-dl]');
     if (dlBtn) {
       const slug = dlBtn.closest('.feed-slide')?.getAttribute('data-slug') || '';
-      if (slug) recordSignal(slug, 'download', false);
+      if (slug) {
+        recordSignal(slug, 'download', false);
+        trackHit(slug, 'download', dlBtn.getAttribute('data-dl-variant') || 'original');
+      }
       if (!hintedDl) {
         hintedDl = true;
         window.whToast?.('Downloading best fit · Tap Sizes for more resolutions');

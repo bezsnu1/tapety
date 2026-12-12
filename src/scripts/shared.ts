@@ -85,3 +85,26 @@ export function readStringList(key: string): string[] {
     return [];
   }
 }
+
+export type HitEvent = 'download' | 'save';
+
+export function trackHit(slug: string, event: HitEvent, variant = ''): void {
+  try {
+    if (!slug || !/^[a-z0-9-]{2,120}$/.test(slug)) return;
+    const cleanVariant = variant.trim().slice(0, 40);
+    const payload = cleanVariant ? JSON.stringify({ slug, event, variant: cleanVariant }) : JSON.stringify({ slug, event });
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const ok = navigator.sendBeacon('/api/hit', new Blob([payload], { type: 'application/json' }));
+      if (ok) return;
+    }
+    if (typeof fetch === 'function') {
+      void fetch('/api/hit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true,
+        credentials: 'omit',
+      }).catch(() => {});
+    }
+  } catch {}
+}

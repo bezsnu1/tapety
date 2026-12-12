@@ -11,6 +11,7 @@
     "test": "node --test test/*.test.mjs",
     "verify": "node scripts/stamp-added.mjs && npm run check && npm test && npm run build && npm run audit",
     "stats": "node scripts/stats.mjs",
+    "stats:hits": "node scripts/hit-stats.mjs",
     "bench": "node scripts/bench.mjs",
     "new-pack": "node scripts/new-pack.mjs",
     "preview": "astro preview",

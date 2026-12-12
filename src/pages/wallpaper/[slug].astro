@@ -370,7 +370,7 @@ const pageTitle =
     <img src={previewUrl} alt={d.title} width={previewW} height={previewH} loading="lazy" decoding="async" />
     <div class="lightbox-bar">
       <span>{d.title} · {d.width}×{d.height}</span>
-      <a class="btn" href={fullUrl} download>Download {d.downloads[0].label}</a>
+      <a class="btn" href={fullUrl} download data-dl-variant={`${d.downloads[0].width}x${d.downloads[0].height}`}>Download {d.downloads[0].label}</a>
     </div>
   </div>
 

@@ -1,11 +1,21 @@
 {
-  // Cloudflare Worker serving the static Astro build from dist/
+  // Cloudflare Worker serving the static Astro build from dist/ + anonymous /api/hit counter in D1
   "name": "prettyscreens",
+  "main": "worker/index.js",
   "workers_dev": false,
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "STATS_DB",
+      "database_name": "prettyscreens-stats",
+      "database_id": "79f3b3b4-5e18-4b1c-9e78-25cbfb6a7102"
+    }
+  ]
 }
