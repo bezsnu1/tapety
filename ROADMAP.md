@@ -269,9 +269,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.95 Story sweep (11.2)** (done 2026-12-12) — turquoise beach, tree frog, autumn vineyard, monstera and dandelion stories rewritten from checked images; next shortest are ~136-139 chars: wooden pier chairs, stone arch bridge, liquid gold marble, peacock feather.
 - [ ] **A.96 Audit `/category/*` pages at 390px** — check intro uniqueness and the first-row layout of the three biggest categories (`src/pages/category/[category].astro`).
 - [x] **A.97 Story sweep (11.2)** (done 2026-12-12) — wooden pier two chairs, stone arch bridge autumn gorge, liquid gold marble, peacock feather, basalt sea stacks rewritten from checked images.
-- [ ] **A.98 Story sweep (11.2)** — find the next 5 shortest stories (`story` length) and rewrite them from viewed images.
+- [x] **A.98 Story sweep (11.2)** (done 2026-12-12) — koi pond, mulled wine, aerial beige dunes, glacial river braids, golden meadow stories rewritten from checked images.
+- [ ] **A.99 Story sweep (11.2)** — next 5 shortest stories are ~140 chars (monarch coneflower, pink-green aurora spruce, lavender rows, snowy owl, stone cairn).
 
 ## Completed Log
+- 2026-12-12: A.98 — rewrote five thin stories (koi pond, mulled wine, aerial dunes, glacial river, golden meadow) from checked images. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.97 — rewrote five thin stories (wooden pier, stone arch bridge, liquid gold marble, peacock feather, basalt sea stacks) from checked images. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.95 — rewrote five thin stories from checked images. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.94 — verified wallpaper page weight (~87 KB) and eye-checked A.93 About card plus 8-card Similar grid at 1440px; no fixes needed. 11.1 skipped (past 400 cap).
